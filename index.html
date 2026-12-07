@@ -89,7 +89,7 @@ h2{font-size:24px;margin-bottom:12px}h3{font-size:18px;margin:4px 0 10px}
 [hidden]{display:none!important}
 .tip{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--aqua);color:#052233;font:700 12px Inter,sans-serif;cursor:help;margin-left:5px;vertical-align:middle;border:0;padding:0;flex:none}
 #tipBox{position:fixed;z-index:50;max-width:min(300px,86vw);background:#0a4f8a;color:#fff;padding:10px 12px;border-radius:12px;font:400 13.5px/1.45 Inter,sans-serif;box-shadow:0 8px 24px #0006;pointer-events:none}
-.cap td{padding:6px 4px;vertical-align:middle}.cap th{white-space:nowrap}.cap input{min-height:42px;padding:0 8px}.cap .num{width:6.2em}.cap .txt{min-width:9em}.cap .acc{min-width:15em}
+.cap td{padding:6px 4px;vertical-align:middle}.cap th{white-space:nowrap}.cap input{min-height:42px;padding:0 8px}.cap .num{width:6.2em}.cap .txt{min-width:9em}.cap .acc{min-width:15em}.uni{display:flex;align-items:center;gap:4px}.uni em{font-style:normal;font-size:13px;color:var(--mut)}
 .cap .pto{white-space:nowrap;font-weight:600}.cap .pto small{display:block;font-weight:400;color:var(--mut);font-size:12px}
 .cgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:8px}
 .bit td,.bit th{white-space:nowrap}.bit td.w{white-space:normal;min-width:10em}
@@ -198,7 +198,7 @@ h2{font-size:24px;margin-bottom:12px}h3{font-size:18px;margin:4px 0 10px}
         <th>Observación</th><th>Acción correctiva</th></tr></thead>
         <tbody id="tbCap"></tbody>
       </table></div>
-      <p class="note">Llena solo los puntos que mediste (por ejemplo, solo el 06 en la prueba diaria). Las filas vacías no se guardan. Si dejas la observación en blanco, se pone sola la del punto (ej. Desp/Carbón). En acción correctiva puedes elegir una de la lista o escribir la tuya.</p>
+      <p class="note">Llena solo los puntos que mediste (por ejemplo, solo el 06 en la prueba diaria). Las filas vacías no se guardan. Si dejas la observación en blanco, se pone sola la del punto (ej. Desp/Carbón), y si no eliges acción correctiva queda "Sin correcciones". Puedes elegir una de la lista o escribir la tuya.</p>
       <button class="btn pri" id="bAna" type="button">Guardar análisis</button>
     </div>
     <div class="brand" style="margin-bottom:8px"><h3>Registros</h3><span style="display:flex;gap:8px;flex-wrap:wrap"><select id="fPto" style="width:auto" aria-label="Filtrar por punto"></select><button class="btn sm solo-admin" id="bCsvAna" type="button">Descargar bitácora (CSV)</button></span></div>
@@ -356,7 +356,7 @@ const TIPS={
  dureza:'Cantidad de calcio y magnesio disueltos, expresada en ppm de carbonato de calcio (CaCO₃). Es lo que forma el sarro. El suavizador la quita; si a la salida del suavizador empieza a subir, puede ser señal de que le toca regenerarse.',
  tds:'Sólidos totales disueltos: todo lo que va disuelto en el agua (minerales y sales), en ppm. La ósmosis inversa lo baja mucho; si el TDS después de la ósmosis empieza a subir, puede ser señal de que las membranas se están desgastando.'};
 const OBS_DEF={1:'Agua cruda',2:'Desp/Zeolita',3:'Desp/Carbón',4:'Desp/Suavizador',5:'Desp/Ósmosis',6:'Purificada'};
-const ACC_GEN=['Sin acción (dentro de parámetros)','Se repite la prueba después de corregir','Se avisa al proveedor (SEPSAA)'];
+const ACC_GEN=['Sin correcciones','Se repite la prueba después de corregir','Se avisa al proveedor (SEPSAA)'];
 const ACC={
  1:['Se clora el agua cruda y se espera 30 min a que haga efecto','Se ajusta la dosis de cloro en los almacenes','Se lavan y desinfectan los almacenes de agua cruda'],
  2:['Retrolavado del filtro de zeolita','Se revisa la presión del filtro de zeolita'],
@@ -379,13 +379,14 @@ const p2=n=>String(n).padStart(2,'0');
 function drawCap(){$('tbCap').innerHTML=[1,2,3,4,5,6].map(n=>`<tr data-p="${n}"><td class="pto">${p2(n)}<small>${PUNTOS[n]}</small></td>
   <td><input class="num" data-k="ph" type="number" step="0.1" min="0" max="14" inputmode="decimal" aria-label="pH punto ${n}"></td>
   <td><input class="num" data-k="cloro" type="number" step="0.1" min="0" inputmode="decimal" aria-label="Cloro punto ${n}"></td>
-  <td><input class="num" data-k="dureza" type="number" step="1" min="0" inputmode="decimal" aria-label="Dureza punto ${n}"></td>
-  <td><input class="num" data-k="tds" type="number" step="1" min="0" inputmode="decimal" aria-label="TDS punto ${n}"></td>
+  <td><span class="uni"><input class="num" data-k="dureza" type="number" step="1" min="0" inputmode="decimal" aria-label="Dureza punto ${n} en ppm"><em>ppm</em></span></td>
+  <td><span class="uni"><input class="num" data-k="tds" type="number" step="1" min="0" inputmode="decimal" aria-label="TDS punto ${n} en ppm"><em>ppm</em></span></td>
   <td><input class="txt" data-k="observacion" maxlength="80" placeholder="${OBS_DEF[n]}" aria-label="Observación punto ${n}"></td>
-  <td><input class="txt acc" data-k="accion_correctiva" maxlength="120" list="acc${n}" placeholder="Elige o escribe…" aria-label="Acción correctiva punto ${n}"><datalist id="acc${n}">${[...ACC[n],...ACC_GEN].map(a=>`<option value="${esc(a)}"></option>`).join('')}</datalist></td></tr>`).join('')}
+  <td><input class="txt acc" data-k="accion_correctiva" maxlength="120" list="acc${n}" placeholder="Sin correcciones" aria-label="Acción correctiva punto ${n}"><datalist id="acc${n}">${[...ACC[n],...ACC_GEN].map(a=>`<option value="${esc(a)}"></option>`).join('')}</datalist></td></tr>`).join('')}
 $('bAna').addEventListener('click',async()=>{const f=ADMIN?($('aFecha').value||today()):today();const rows=[];
   for(const tr of $('tbCap').rows){const r={};let algo=false;for(const i of tr.querySelectorAll('input')){const v=i.value.trim();if(v==='')continue;algo=true;r[i.dataset.k]=i.type==='number'?+v:v}
     if(algo&&!r.observacion)r.observacion=OBS_DEF[+tr.dataset.p];
+    if(algo&&!r.accion_correctiva)r.accion_correctiva='Sin correcciones';
     if(algo)rows.push({fecha:f,hora:$('aHora').value||nowH(),punto:+tr.dataset.p,lote:$('aLote').value.trim()||null,operador:$('aOper').value.trim()||null,verifica:$('aVer').value.trim()||null,ph:null,cloro:null,dureza:null,tds:null,observacion:null,accion_correctiva:null,...r})}
   if(!rows.length)return say('Llena al menos un punto antes de guardar.',true);
   $('bAna').disabled=true;const {data,error}=await sb.from('analisis').insert(rows).select();$('bAna').disabled=false;
@@ -394,13 +395,13 @@ $('bAna').addEventListener('click',async()=>{const f=ADMIN?($('aFecha').value||t
 const fmtN=v=>v==null?'—':String(+v);
 function renderAna(){const sel=$('fPto'),cur=sel.value;sel.innerHTML='<option value="">Todos los puntos</option>'+[1,2,3,4,5,6].map(n=>`<option value="${n}">${p2(n)} · ${PUNTOS[n]}</option>`).join('');sel.value=cur;
   const rows=ANA.filter(a=>!sel.value||a.punto==+sel.value).sort((a,b)=>(b.fecha+(b.hora||'')).localeCompare(a.fecha+(a.hora||''))||a.punto-b.punto);
-  $('tbAna').innerHTML=rows.map(a=>`<tr><td>${esc(fmtD(a.fecha))}</td><td>${esc(a.hora?a.hora.slice(0,5):'—')}</td><td>${p2(a.punto)}</td><td>${esc(a.lote||'—')}</td><td class="r">${fmtN(a.ph)}</td><td class="r">${fmtN(a.cloro)}</td><td class="r">${fmtN(a.dureza)}</td><td class="r">${fmtN(a.tds)}</td><td class="w">${esc(a.observacion||'')}</td><td class="w">${esc(a.accion_correctiva||'')}</td><td>${esc(a.operador||'')}</td><td>${esc(a.verifica||'')}</td><td>${ADMIN?`<button class="x" type="button" data-delana="${esc(a.id)}" aria-label="Borrar análisis">✕</button>`:''}</td></tr>`).join('');
+  $('tbAna').innerHTML=rows.map(a=>`<tr><td>${esc(fmtD(a.fecha))}</td><td>${esc(a.hora?a.hora.slice(0,5):'—')}</td><td>${p2(a.punto)}</td><td>${esc(a.lote||'—')}</td><td class="r">${fmtN(a.ph)}</td><td class="r">${fmtN(a.cloro)}</td><td class="r">${a.dureza==null?'—':fmtN(a.dureza)+' ppm'}</td><td class="r">${a.tds==null?'—':fmtN(a.tds)+' ppm'}</td><td class="w">${esc(a.observacion||'')}</td><td class="w">${esc(a.accion_correctiva||'')}</td><td>${esc(a.operador||'')}</td><td>${esc(a.verifica||'')}</td><td>${ADMIN?`<button class="x" type="button" data-delana="${esc(a.id)}" aria-label="Borrar análisis">✕</button>`:''}</td></tr>`).join('');
   $('emAna').hidden=rows.length>0}
 $('fPto').addEventListener('change',renderAna);
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-delana]');if(!b||!ADMIN)return;
   if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='¿Borrar?';b.style.color='var(--coral)';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent='✕';b.style.color=''}},3000);return}
   const {error}=await sb.from('analisis').delete().eq('id',b.dataset.delana);if(error)return say('No se pudo borrar.',true);ANA=ANA.filter(a=>a.id!==b.dataset.delana);renderAna()});
-$('bCsvAna').addEventListener('click',()=>{const L=[['fecha','hora','punto','lote','ph','cloro','dureza','tds','observacion','accion_correctiva','operador','verifica']];
+$('bCsvAna').addEventListener('click',()=>{const L=[['fecha','hora','punto','lote','ph','cloro_ppm','dureza_ppm','tds_ppm','observacion','accion_correctiva','operador','verifica']];
   for(const a of [...ANA].sort((x,y)=>(x.fecha+(x.hora||'')).localeCompare(y.fecha+(y.hora||''))||x.punto-y.punto))L.push([a.fecha,a.hora?a.hora.slice(0,5):'',p2(a.punto),a.lote||'',a.ph??'',a.cloro??'',a.dureza??'',a.tds??'',a.observacion||'',a.accion_correctiva||'',a.operador||'',a.verifica||'']);
   const csv='\ufeff'+L.map(r=>r.map(c=>{c=String(c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='cristal-flow-bitacora-calidad-'+today()+'.csv';document.body.appendChild(a);a.click();a.remove()});
