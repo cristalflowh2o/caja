@@ -87,13 +87,19 @@ h2{font-size:24px;margin-bottom:12px}h3{font-size:18px;margin:4px 0 10px}
 .who{display:flex;gap:10px;align-items:center;color:#d7ecfa;font-size:14px}
 .who button{background:none;border:1px solid #ffffff55;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font:500 13px Inter,sans-serif}
 [hidden]{display:none!important}
+.tip{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--aqua);color:#052233;font:700 12px Inter,sans-serif;cursor:help;margin-left:5px;vertical-align:middle;border:0;padding:0;flex:none}
+#tipBox{position:fixed;z-index:50;max-width:min(300px,86vw);background:#0a4f8a;color:#fff;padding:10px 12px;border-radius:12px;font:400 13.5px/1.45 Inter,sans-serif;box-shadow:0 8px 24px #0006;pointer-events:none}
+.cap td{padding:6px 4px;vertical-align:middle}.cap th{white-space:nowrap}.cap input{min-height:42px;padding:0 8px}.cap .num{width:6.2em}.cap .txt{min-width:9em}
+.cap .pto{white-space:nowrap;font-weight:600}.cap .pto small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.cgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:8px}
+.bit td,.bit th{white-space:nowrap}.bit td.w{white-space:normal;min-width:10em}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="brand"><h1>Cristal Flow · Caja</h1><span class="who"><span id="hoyTxt"></span><span id="quien"></span><button id="bSalir" hidden>Salir</button></span></div>
   <nav aria-label="Secciones" id="nav" hidden>
-    <a href="#hoy" data-v="hoy">Hoy</a><a href="#historial" data-v="historial" class="solo-admin">Historial</a><a href="#gastos" data-v="gastos" class="solo-admin">Gastos</a><a href="#resumen" data-v="resumen" class="solo-admin">Resumen</a><a href="#precios" data-v="precios" class="solo-admin">Precios</a>
+    <a href="#hoy" data-v="hoy">Hoy</a><a href="#historial" data-v="historial" class="solo-admin">Historial</a><a href="#gastos" data-v="gastos" class="solo-admin">Gastos</a><a href="#resumen" data-v="resumen" class="solo-admin">Resumen</a><a href="#calidad" data-v="calidad">Calidad</a><a href="#precios" data-v="precios" class="solo-admin">Precios</a>
   </nav>
   <svg class="wave" viewBox="0 0 1200 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26 C150 6 300 46 450 26 S750 6 900 26 S1100 46 1200 22 V46 H0Z" fill="#2fd0e6"/></svg>
 </header>
@@ -172,6 +178,34 @@ h2{font-size:24px;margin-bottom:12px}h3{font-size:18px;margin:4px 0 10px}
     </div>
   </section>
 
+  <section id="v-calidad" class="view">
+    <div class="brand" style="margin-bottom:6px"><h2>Calidad del agua</h2><span class="note">Cuadro 1 · Monitoreo de la calidad fisicoquímica del agua</span></div>
+    <div class="card" style="margin-bottom:22px">
+      <h3>Nuevo registro</h3>
+      <div class="cgrid">
+        <div class="solo-admin"><label for="aFecha">Fecha</label><input type="date" id="aFecha"></div>
+        <div><label for="aHora">Hora</label><input type="time" id="aHora"></div>
+        <div><label for="aLote">Lote <button type="button" class="tip" data-tip="lote" aria-label="¿Qué es el lote?">?</button></label><input id="aLote" maxlength="20" inputmode="numeric" placeholder="Ej. 01"></div>
+        <div><label for="aOper">Operador</label><input id="aOper" maxlength="40"></div>
+        <div><label for="aVer">Verifica</label><input id="aVer" maxlength="40" placeholder="Opcional"></div>
+      </div>
+      <div class="scroll"><table class="cap">
+        <thead><tr><th>#PTO <button type="button" class="tip" data-tip="pto" aria-label="¿Qué es el punto?">?</button></th>
+        <th>pH <button type="button" class="tip" data-tip="ph" aria-label="¿Qué mide el pH?">?</button></th>
+        <th>Cloro <small>ppm</small> <button type="button" class="tip" data-tip="cloro" aria-label="¿Qué mide el cloro?">?</button></th>
+        <th>Dureza <small>ppm</small> <button type="button" class="tip" data-tip="dureza" aria-label="¿Qué mide la dureza?">?</button></th>
+        <th>TDS <small>ppm</small> <button type="button" class="tip" data-tip="tds" aria-label="¿Qué mide el TDS?">?</button></th>
+        <th>Observación</th><th>Acción correctiva</th></tr></thead>
+        <tbody id="tbCap"></tbody>
+      </table></div>
+      <p class="note">Llena solo los puntos que mediste (por ejemplo, solo el 06 en la prueba diaria). Las filas vacías no se guardan.</p>
+      <button class="btn pri" id="bAna" type="button">Guardar análisis</button>
+    </div>
+    <div class="brand" style="margin-bottom:8px"><h3>Registros</h3><span style="display:flex;gap:8px;flex-wrap:wrap"><select id="fPto" style="width:auto" aria-label="Filtrar por punto"></select><button class="btn sm solo-admin" id="bCsvAna" type="button">Descargar bitácora (CSV)</button></span></div>
+    <div class="scroll"><table class="bit"><thead><tr><th>Fecha</th><th>Hora</th><th>#PTO</th><th>Lote</th><th class="r">pH</th><th class="r">Cloro</th><th class="r">Dureza</th><th class="r">TDS</th><th>Observación</th><th>Acción correctiva</th><th>Operador</th><th>Verifica</th><th></th></tr></thead><tbody id="tbAna"></tbody></table></div>
+    <p class="empty" id="emAna" hidden>Todavía no hay análisis registrados.</p>
+  </section>
+
   <section id="v-precios" class="view">
     <h2>Lista de precios</h2>
     <p class="note">El precio de cada venta se calcula con esta lista. Domicilio suma el cargo por garrafón.</p>
@@ -180,6 +214,7 @@ h2{font-size:24px;margin-bottom:12px}h3{font-size:18px;margin:4px 0 10px}
     <button class="btn pri" id="bPre" type="button">Guardar precios</button></div>
   </section>
 </main>
+<div id="tipBox" role="tooltip" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -221,7 +256,7 @@ async function arrancar(session){const uid=session?.user?.id||null;if(uid===arra
   if(!uid){USER=null;$('vLogin').hidden=false;$('app').hidden=true;$('nav').hidden=true;$('bSalir').hidden=true;$('quien').textContent='';return}
   const {data:perf,error}=await sb.from('perfiles').select('nombre,rol').eq('id',uid).maybeSingle();
   if(error||!perf){$('vLogin').hidden=false;$('app').hidden=true;$('lMsg').textContent='Tu usuario no tiene perfil en la caja. Pídele a Mike que te dé de alta.';await sb.auth.signOut();return}
-  USER={id:uid,...perf};ADMIN=perf.rol==='admin';
+  USER={id:uid,...perf};ADMIN=perf.rol==='admin';$('aOper').value=perf.nombre||'';
   $('quien').textContent='· '+perf.nombre+(ADMIN?'':' (ayudante)');$('bSalir').hidden=false;
   for(const el of document.querySelectorAll('.solo-admin'))el.hidden=!ADMIN;
   $('vLogin').hidden=true;$('app').hidden=false;$('nav').hidden=false;
@@ -237,9 +272,10 @@ async function cargar(){if(busy)return;busy=true;say('Cargando…');
     if(ADMIN){const gs=await todos('gastos','id,fecha,concepto,categoria,monto','fecha');
       for(const g of gs){(D[g.fecha]||(D[g.fecha]={fecha:g.fecha,ventas:[],gastos:[],nota:''})).gastos.push({id:g.id,c:g.concepto,cat:g.categoria,m:+g.monto})}
       const {data:ns}=await sb.from('notas_dia').select('fecha,nota');for(const n of ns||[])(D[n.fecha]||(D[n.fecha]={fecha:n.fecha,ventas:[],gastos:[],nota:''})).nota=n.nota}
+    let faltaCal=false;try{ANA=await todos('analisis','id,fecha,hora,punto,lote,ph,cloro,dureza,tds,observacion,accion_correctiva,operador,verifica','fecha')}catch(e){ANA=[];faltaCal=true}
     DAYS=D;const {data:pr}=await sb.from('precios').select('lista').eq('id',1).maybeSingle();
     if(pr?.lista){const d=pr.lista;P={n:{...DEF.n,...d.n},a:{...DEF.a,...d.a},g:{...DEF.g,...d.g},dom:d.dom??DEF.dom}}
-    say('');renderPre();drawSteps();render()}
+    say(faltaCal?'Falta crear la tabla de calidad en Supabase (paso 3).':'',faltaCal);renderPre();drawSteps();render()}
   catch(e){say('No se pudieron cargar los datos. Revisa tu internet y dale "Actualizar".',true)}
   busy=false}
 $('bRef').addEventListener('click',cargar);
@@ -307,7 +343,57 @@ function renderPre(){$('tbPre').innerHTML=['n','a','g'].map(t=>`<tr><td>${TN[t]}
 $('bPre').addEventListener('click',async()=>{for(const i of document.querySelectorAll('#tbPre input'))P[i.dataset.t][i.dataset.s]=+i.value||0;P.dom=+$('pDom').value||0;
   const {error}=await sb.from('precios').update({lista:P,actualizado:new Date().toISOString()}).eq('id',1);say(error?'No se pudieron guardar los precios.':'Precios guardados ✅',!!error);drawSteps()});
 $('selMes').addEventListener('change',renderRes);$('fFecha').addEventListener('change',renderHoy);
-function render(){renderHoy();if(ADMIN){renderHist();renderGas();renderRes()}}
+function render(){renderHoy();renderAna();if(ADMIN){renderHist();renderGas();renderRes()}}
+
+
+/* ---------- calidad del agua ---------- */
+const PUNTOS={1:'Agua cruda',2:'Filtro de zeolita',3:'Filtro de carbón activado',4:'Suavizador',5:'Ósmosis inversa',6:'Pulido / producto final'};
+const TIPS={
+ pto:'Número del punto donde se toma la muestra: 01 Agua cruda · 02 Filtro de zeolita · 03 Filtro de carbón activado · 04 Suavizador · 05 Ósmosis inversa · 06 Pulido / producto final.',
+ lote:'Número del lote de producción al que pertenece la muestra.',
+ ph:'Mide qué tan ácida o alcalina es el agua, en una escala de 0 a 14: 7 es neutra, menos de 7 es ácida y más de 7 es alcalina. Influye en el sabor y en qué tan bien trabaja el cloro.',
+ cloro:'Cloro residual libre: el cloro que queda activo en el agua para desinfectarla. En el agua cruda conviene que haya; después del carbón activado debe salir en 0 porque el carbón lo retiene. Para agua purificada envasada, la NOM-201-SSA1-2015 marca un máximo de 0.1 mg/L (ppm).',
+ dureza:'Cantidad de calcio y magnesio disueltos, expresada en ppm de carbonato de calcio (CaCO₃). Es lo que forma el sarro. El suavizador la quita; si a la salida del suavizador empieza a subir, puede ser señal de que le toca regenerarse.',
+ tds:'Sólidos totales disueltos: todo lo que va disuelto en el agua (minerales y sales), en ppm. La ósmosis inversa lo baja mucho; si el TDS después de la ósmosis empieza a subir, puede ser señal de que las membranas se están desgastando.'};
+let ANA=[];
+const tipBox=$('tipBox');
+function showTip(b){const t=TIPS[b.dataset.tip];if(!t)return;tipBox.textContent=t;tipBox.hidden=false;const r=b.getBoundingClientRect(),w=tipBox.offsetWidth,h=tipBox.offsetHeight;
+  let x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8),y=r.bottom+8;if(y+h>innerHeight-8)y=r.top-h-8;tipBox.style.left=x+'px';tipBox.style.top=y+'px'}
+function hideTip(){tipBox.hidden=true}
+document.addEventListener('mouseover',e=>{const b=e.target.closest('.tip');if(b)showTip(b)});
+document.addEventListener('mouseout',e=>{if(e.target.closest('.tip'))hideTip()});
+document.addEventListener('focusin',e=>{const b=e.target.closest('.tip');if(b)showTip(b)});
+document.addEventListener('focusout',e=>{if(e.target.closest('.tip'))hideTip()});
+document.addEventListener('click',e=>{const b=e.target.closest('.tip');if(b){e.preventDefault();tipBox.hidden?showTip(b):hideTip()}else if(!tipBox.hidden)hideTip()});
+addEventListener('scroll',hideTip,true);
+const p2=n=>String(n).padStart(2,'0');
+function drawCap(){$('tbCap').innerHTML=[1,2,3,4,5,6].map(n=>`<tr data-p="${n}"><td class="pto">${p2(n)}<small>${PUNTOS[n]}</small></td>
+  <td><input class="num" data-k="ph" type="number" step="0.1" min="0" max="14" inputmode="decimal" aria-label="pH punto ${n}"></td>
+  <td><input class="num" data-k="cloro" type="number" step="0.1" min="0" inputmode="decimal" aria-label="Cloro punto ${n}"></td>
+  <td><input class="num" data-k="dureza" type="number" step="1" min="0" inputmode="decimal" aria-label="Dureza punto ${n}"></td>
+  <td><input class="num" data-k="tds" type="number" step="1" min="0" inputmode="decimal" aria-label="TDS punto ${n}"></td>
+  <td><input class="txt" data-k="observacion" maxlength="80" placeholder="${n===6?'Ej. Purificada':'Ej. '+PUNTOS[n]}" aria-label="Observación punto ${n}"></td>
+  <td><input class="txt" data-k="accion_correctiva" maxlength="80" aria-label="Acción correctiva punto ${n}"></td></tr>`).join('')}
+$('bAna').addEventListener('click',async()=>{const f=ADMIN?($('aFecha').value||today()):today();const rows=[];
+  for(const tr of $('tbCap').rows){const r={};let algo=false;for(const i of tr.querySelectorAll('input')){const v=i.value.trim();if(v==='')continue;algo=true;r[i.dataset.k]=i.type==='number'?+v:v}
+    if(algo)rows.push({fecha:f,hora:$('aHora').value||nowH(),punto:+tr.dataset.p,lote:$('aLote').value.trim()||null,operador:$('aOper').value.trim()||null,verifica:$('aVer').value.trim()||null,ph:null,cloro:null,dureza:null,tds:null,observacion:null,accion_correctiva:null,...r})}
+  if(!rows.length)return say('Llena al menos un punto antes de guardar.',true);
+  $('bAna').disabled=true;const {data,error}=await sb.from('analisis').insert(rows).select();$('bAna').disabled=false;
+  if(error)return say('No se guardó el análisis: '+(error.message||'revisa tu internet'),true);
+  ANA.push(...(Array.isArray(data)?data:[data]));drawCap();$('aHora').value=nowH();renderAna();say('Análisis guardado ✅');setTimeout(()=>say(''),1500)});
+const fmtN=v=>v==null?'—':String(+v);
+function renderAna(){const sel=$('fPto'),cur=sel.value;sel.innerHTML='<option value="">Todos los puntos</option>'+[1,2,3,4,5,6].map(n=>`<option value="${n}">${p2(n)} · ${PUNTOS[n]}</option>`).join('');sel.value=cur;
+  const rows=ANA.filter(a=>!sel.value||a.punto==+sel.value).sort((a,b)=>(b.fecha+(b.hora||'')).localeCompare(a.fecha+(a.hora||''))||a.punto-b.punto);
+  $('tbAna').innerHTML=rows.map(a=>`<tr><td>${esc(fmtD(a.fecha))}</td><td>${esc(a.hora?a.hora.slice(0,5):'—')}</td><td>${p2(a.punto)}</td><td>${esc(a.lote||'—')}</td><td class="r">${fmtN(a.ph)}</td><td class="r">${fmtN(a.cloro)}</td><td class="r">${fmtN(a.dureza)}</td><td class="r">${fmtN(a.tds)}</td><td class="w">${esc(a.observacion||'')}</td><td class="w">${esc(a.accion_correctiva||'')}</td><td>${esc(a.operador||'')}</td><td>${esc(a.verifica||'')}</td><td>${ADMIN?`<button class="x" type="button" data-delana="${esc(a.id)}" aria-label="Borrar análisis">✕</button>`:''}</td></tr>`).join('');
+  $('emAna').hidden=rows.length>0}
+$('fPto').addEventListener('change',renderAna);
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-delana]');if(!b||!ADMIN)return;
+  if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='¿Borrar?';b.style.color='var(--coral)';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent='✕';b.style.color=''}},3000);return}
+  const {error}=await sb.from('analisis').delete().eq('id',b.dataset.delana);if(error)return say('No se pudo borrar.',true);ANA=ANA.filter(a=>a.id!==b.dataset.delana);renderAna()});
+$('bCsvAna').addEventListener('click',()=>{const L=[['fecha','hora','punto','lote','ph','cloro','dureza','tds','observacion','accion_correctiva','operador','verifica']];
+  for(const a of [...ANA].sort((x,y)=>(x.fecha+(x.hora||'')).localeCompare(y.fecha+(y.hora||''))||x.punto-y.punto))L.push([a.fecha,a.hora?a.hora.slice(0,5):'',p2(a.punto),a.lote||'',a.ph??'',a.cloro??'',a.dureza??'',a.tds??'',a.observacion||'',a.accion_correctiva||'',a.operador||'',a.verifica||'']);
+  const csv='\ufeff'+L.map(r=>r.map(c=>{c=String(c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='cristal-flow-bitacora-calidad-'+today()+'.csv';document.body.appendChild(a);a.click();a.remove()});
 
 /* respaldo CSV */
 $('bCsv').addEventListener('click',()=>{const L=[['fecha','tipo','hora','canal','litros','importe','concepto/nota']];
@@ -316,11 +402,11 @@ $('bCsv').addEventListener('click',()=>{const L=[['fecha','tipo','hora','canal',
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='cristal-flow-respaldo-'+today()+'.csv';document.body.appendChild(a);a.click();a.remove()});
 
 /* rutas */
-function route(){let v=(location.hash||'#hoy').slice(1);if(!ADMIN||!['hoy','historial','gastos','resumen','precios'].includes(v))v='hoy';
+function route(){let v=(location.hash||'#hoy').slice(1);const ok=ADMIN?['hoy','historial','gastos','resumen','calidad','precios']:['hoy','calidad'];if(!ok.includes(v))v='hoy';
   for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id==='v-'+v);for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',a.dataset.v===v)}
 addEventListener('hashchange',route);
 
-$('fFecha').value=today();$('gFecha').value=today();$('fHora').value=nowH();
+$('fFecha').value=today();$('gFecha').value=today();$('fHora').value=nowH();$('aFecha').value=today();$('aHora').value=nowH();drawCap();
 $('hoyTxt').textContent=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
 drawSteps();renderPre();
 }
